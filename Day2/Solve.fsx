@@ -1,37 +1,46 @@
 open System.IO
 
 let colors = "roygbv"
+let start = 0 // balise rouge
 
-let position (c: char) = colors.IndexOf c
+/// Distance pour aller de `from` à la prochaine balise `target` (1 à 6)
+let distance from target = (target - from + 5) % 6 + 1
 
-let length current (nextColor: char) =
-    let target = colors.IndexOf nextColor
-    (target - current + 5) % 6 + 1
+/// Texte -> liste d'indices de couleurs (0 à 5)
+let parse =
+    Seq.choose (fun (c: char) -> match colors.IndexOf c with -1 -> None | i -> Some i)
+    >> Seq.toList
 
-let startPoint = 'r'
+/// Partie 1 : suivre le programme tel quel
+let follow =
+    List.fold (fun (pos, total) next -> next, total + int64 (distance pos next)) (start, 0L)
+    >> snd
 
-let puzzle = File.ReadAllText "input.txt"
+/// Nombre d'instructions de chaque couleur
+let stock program =
+    [ for c in 0..5 -> program |> List.filter ((=) c) |> List.length ]
 
-let filter = Seq.filter (fun (c: char) -> colors.Contains c)
-
-let fold = Seq.fold (fun (pos, total) next -> position next, total + length pos next ) (position startPoint, 0)
-
-let solver = filter >> fold >> snd
-
-printfn "%A" (puzzle |> solver)
-
-let counts =
-    [ for c in colors -> puzzle |> Seq.filter ((=) c) |> Seq.length ]
-
-let rec walk pos (counts: int list) total =
+/// Partie 2 : toujours prendre la couleur disponible la plus lointaine
+let rec walk pos (stock: int list) total =
     [0..5]
-    |> List.tryFind (fun k -> counts.[(pos - k + 6) % 6] > 0)
+    |> List.map (fun k -> (pos - k + 6) % 6) // de la plus lointaine (6) à la plus proche (1)
+    |> List.tryFind (fun c -> stock.[c] > 0)
     |> function
        | None -> total
-       | Some k ->
-           let next = (pos - k + 6) % 6
-           walk next (counts |> List.updateAt next (counts.[next] - 1)) (total + int64 (6 - k))
+       | Some next ->
+           walk next (stock |> List.updateAt next (stock.[next] - 1)) (total + int64 (distance pos next))
 
-let total = walk 0 counts 0L
+let greedy = stock >> fun s -> walk start s 0L
 
-printfn "%A" total
+let part1 = parse >> follow
+let part2 = parse >> greedy
+
+// Vérifications avec les exemples de l'énoncé
+assert (part1 "obbvb" = 16L)
+assert (part1 "vvvvvv" = 35L)
+assert (part2 "rybryb" = 32L)
+assert (part2 "roygbvroygbvroygbv" = 103L)
+
+let puzzle = File.ReadAllText "input.txt"
+printfn "Partie 1 : %d" (part1 puzzle)
+printfn "Partie 2 : %d" (part2 puzzle)
