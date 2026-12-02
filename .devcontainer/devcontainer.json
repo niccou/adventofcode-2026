@@ -4,5 +4,13 @@
     "ghcr.io/postfinance/devcontainer-features/dotnet:1": {},
     "ghcr.io/nils-geistmann/devcontainers-features/zsh:0": {},
     "ghcr.io/devcontainers-extra/features/zsh-plugins:0": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Ionide.Ionide-fsharp",
+        "paolodellepiane.fantomas-fmt"
+      ]
+    }
   }
 }

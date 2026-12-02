@@ -14,4 +14,3 @@ let part2Solver = group >> sortAsc >> take3 >> toInt >> response >> printfn "%i"
 
 lines |> part1Solver
 lines |> part2Solver
-0
